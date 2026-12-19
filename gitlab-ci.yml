@@ -1,0 +1,33 @@
+image: gradle:7.6-jdk17
+
+stages:
+  - test
+  - build
+
+variables:
+  POSTGRES_DB: hrdb
+  POSTGRES_USER: hruser
+  POSTGRES_PASSWORD: hrpassword
+
+test_job:
+  stage: test
+  services:
+    - name: postgres:14-alpine
+      alias: postgres
+  variables:
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/hrdb
+    SPRING_DATASOURCE_USERNAME: hruser
+    SPRING_DATASOURCE_PASSWORD: hrpassword
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew test
+
+build_job:
+  stage: build
+  script:
+    - chmod +x ./gradlew
+    - ./gradlew build -x test
+  artifacts:
+    paths:
+      - build/libs/*.jar
+    expire_in: 1 day
